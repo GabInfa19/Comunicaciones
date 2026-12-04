@@ -1,0 +1,11 @@
+#PARA EJECUTAR EN TERMINAL
+python -m sounddevice #ver microfono y cornetas por defecto de la laptop
+
+python -c "import sounddevice as sd; print('Mic:', sd.query_devices(kind='input')['default_samplerate']); print('Corneta:', sd.query_devices(kind='output')['default_samplerate'])"
+#Para ver caracteristicas de frecuencia maxima de corneta y microfono
+#Mic: 44100.0 Hz
+#Corneta: 44100.0 Hz
+
+#Instalar librería necesaria para ejecutar pruebas de SOunding channel
+py -m pip install numpy sounddevice matplotlib
+

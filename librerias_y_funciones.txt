@@ -1,0 +1,135 @@
+LISTADO DE LIBRERÍAS Y FUNCIONES UTILIZADAS (FASE 1 - CHANNEL SOUNDING)
+========================================================================
+
+Este documento describe las librerías de Python y cada una de las funciones
+utilizadas en los scripts tx_sounding.py (transmisor) y rx_sounding.py (receptor).
+
+Instalación recomendada (en caso de no tenerlas instaladas):
+    pip install numpy sounddevice matplotlib
+
+
+------------------------------------------------------------------------
+1. LIBRERÍA: numpy (importada como np)
+------------------------------------------------------------------------
+Librería fundamental para cálculo numérico, manejo de arreglos/vectores
+y procesamiento matemático de señales en Python.
+
+Funciones utilizadas:
+- np.arange(inicio, fin, paso)
+  Genera un arreglo numérico equiespaciado.
+  Uso: crear la lista de frecuencias (100, 200, ..., 15000 Hz) y el vector
+  de índices de muestras para construir el tiempo de cada tono.
+
+- np.sin(x)
+  Calcula el seno trigonométrico elemento a elemento (en radianes).
+  Uso: generar cada tono senoidal puro sin(2 * pi * f * t).
+
+- np.pi
+  Constante matemática pi (~3.14159...).
+  Uso: convertir frecuencia en Hz a frecuencia angular (2 * pi * f).
+
+- np.concatenate(lista_de_arreglos)
+  Une una lista de arreglos 1D uno detrás del otro en un solo arreglo continuo.
+  Uso: unir los 150 tonos secuenciales en una única señal de audio de 30 s.
+
+- .astype(np.float32)
+  Convierte los datos de un arreglo al tipo flotante de 32 bits.
+  Uso: formato estándar que esperan las tarjetas de audio para reproducir.
+
+- .flatten()
+  Convierte un arreglo multidimensional (por ejemplo, N muestras x 1 canal)
+  en un vector unidimensional (1D) de longitud N.
+  Uso: simplificar la señal grabada para procesarla con la FFT.
+
+- np.mean(y)
+  Calcula el promedio aritmético de los elementos de un arreglo.
+  Uso: estimar y restar el nivel DC (offset) captado por el micrófono.
+
+- np.fft.rfft(y)
+  Calcula la Transformada Rápida de Fourier (FFT) para una señal real.
+  A diferencia de np.fft.fft, solo devuelve la mitad positiva del espectro
+  (desde 0 Hz hasta Fs/2), lo que ahorra memoria y tiempo de cómputo.
+
+- np.fft.rfftfreq(n, d)
+  Devuelve el vector de frecuencias (en Hz) correspondiente a cada punto
+  generado por np.fft.rfft, dado el número de muestras n y el período de
+  muestreo d = 1 / Fs.
+
+- np.abs(Y)
+  Calcula el valor absoluto o módulo de números complejos.
+  Uso: obtener la magnitud |Y(f)| a partir del resultado complejo de la FFT.
+
+- np.log10(x)
+  Calcula el logaritmo en base 10 elemento a elemento.
+  Uso: convertir la magnitud lineal a escala de decibeles (20 * log10(|Y|)).
+
+- np.zeros(n)
+  Crea un arreglo lleno de ceros de tamaño n.
+  Uso: inicializar el arreglo donde se guardarán las 150 amplitudes medidas.
+
+- np.max(arreglo)
+  Devuelve el valor máximo dentro de un arreglo.
+  Uso: tomar el pico máximo dentro de la ventana de +/- 5 Hz alrededor de
+  cada múltiplo de 100 Hz (protege contra pequeñas diferencias de reloj
+  entre las dos laptops).
+
+
+------------------------------------------------------------------------
+2. LIBRERÍA: sounddevice (importada como sd)
+------------------------------------------------------------------------
+Permite reproducir y grabar audio directamente desde Python usando los
+controladores de sonido del sistema operativo (PortAudio).
+
+Funciones utilizadas:
+- sd.play(datos, samplerate=FS)
+  Envía el arreglo de audio a la salida de audio predeterminada (corneta)
+  de forma asíncrona a la frecuencia de muestreo FS indicada.
+
+- sd.rec(frames, samplerate=FS, channels=1, dtype="float32")
+  Inicia la grabación desde el micrófono predeterminado por una cantidad
+  exacta de muestras (frames) en modo mono (channels=1).
+
+- sd.wait()
+  Bloquea la ejecución del programa hasta que termine la reproducción
+  (en Tx) o la grabación (en Rx) que esté en curso.
+
+- sd.sleep(milisegundos)
+  Pausa la ejecución del programa durante el tiempo indicado en milisegundos.
+  Uso: dar un margen de 3 segundos al usuario en Tx antes de empezar a sonar.
+
+
+------------------------------------------------------------------------
+3. LIBRERÍA: matplotlib.pyplot (importada como plt)
+------------------------------------------------------------------------
+Librería estándar para visualización y generación de gráficas 2D en Python.
+
+Funciones utilizadas:
+- plt.figure(figsize=(ancho, alto))
+  Crea una nueva ventana/figura para graficar con el tamaño especificado
+  en pulgadas.
+
+- plt.plot(x, y, ...)
+  Dibuja curvas o puntos en el plano cartesiano.
+  Uso: graficar el espectro completo |Y(f)| de fondo y la curva de |H(f)|
+  evaluada en los múltiplos de 100 Hz.
+
+- plt.title(texto)
+  Agrega el título principal en la parte superior de la gráfica.
+
+- plt.xlabel(texto) / plt.ylabel(texto)
+  Colocan las etiquetas en los ejes horizontal (Frecuencia) y vertical (Magnitud).
+
+- plt.xlim(min, max)
+  Define los límites visibles del eje horizontal (eje de frecuencias).
+
+- plt.grid(True, ...)
+  Activa la cuadrícula de fondo para facilitar la lectura de los valores.
+
+- plt.legend()
+  Muestra el recuadro de leyenda identificando cada curva graficada.
+
+- plt.tight_layout()
+  Ajusta automáticamente los márgenes para que títulos y etiquetas no se corten.
+
+- plt.show()
+  Abre la ventana interactiva en pantalla con la gráfica generada.
