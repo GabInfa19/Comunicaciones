@@ -9,3 +9,5 @@ python -c "import sounddevice as sd; print('Mic:', sd.query_devices(kind='input'
 #Instalar librería necesaria para ejecutar pruebas de SOunding channel
 py -m pip install numpy sounddevice matplotlib
 
+#otra libreria que tuve que instalar para procesamiento de señales; aquí la usamos por scipy.signal.correlate para hacer la correlación cruzada rápida vía FFT.
+py -m pip install scipy
